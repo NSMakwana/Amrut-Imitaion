@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { Plus, Edit, Trash2, Settings, Layers, ShoppingBag, MessageSquare, Save, CheckCircle2, Phone, Sparkles } from 'lucide-react';
-import { formatPrice } from '../utils/helpers';
+import React, { useState, useEffect } from 'react';
+import { Plus, Edit, Trash2, Settings, Layers, ShoppingBag, MessageSquare, Save, Phone, Sparkles, Users } from 'lucide-react';
+import AdminUserList from './AdminUserList';
 import { api } from '../services/api';
+import { formatPrice } from '../utils/helpers';
 import AdminProductForm from './AdminProductForm';
 
 export default function AdminDashboard({
@@ -11,7 +12,14 @@ export default function AdminDashboard({
   settings,
   onRefresh
 }) {
-  const [activeTab, setActiveTab] = useState('inventory'); // 'inventory' | 'categories' | 'settings' | 'feedbacks'
+  const [activeTab, setActiveTab] = useState('inventory'); // 'inventory' | 'categories' | 'settings' | 'feedbacks' | 'users'
+  const [registeredUsers, setRegisteredUsers] = useState([]);
+
+  useEffect(() => {
+    if (activeTab === 'users') {
+      api.getAdminUsers().then(res => setRegisteredUsers(res.data)).catch(console.error);
+    }
+  }, [activeTab]);
   const [showProductForm, setShowProductForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
 
@@ -120,6 +128,16 @@ export default function AdminDashboard({
         >
           <Settings className="w-4 h-4" />
           <span>WhatsApp & Store Settings</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('users')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition ${
+            activeTab === 'users' ? 'bg-gold-600/20 text-gold-300 border border-gold-500/30' : 'text-amber-200/60 hover:text-white'
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          <span>Registered Customers</span>
         </button>
       </div>
 
@@ -280,6 +298,11 @@ export default function AdminDashboard({
             )}
           </form>
         </div>
+      )}
+
+      {/* Tab 5: Registered Customers */}
+      {activeTab === 'users' && (
+        <AdminUserList users={registeredUsers} />
       )}
 
       {/* Admin Product Form Modal */}
