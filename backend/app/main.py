@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import os
 
-from app.routes import products, categories, feedbacks, settings, uploads
+from app.routes import products, categories, feedbacks, settings, uploads, auth, wishlist, admin_users
 
 app = FastAPI(
     title="Amrut Imitation API",
@@ -31,6 +31,10 @@ app.include_router(categories.router)
 app.include_router(feedbacks.router)
 app.include_router(settings.router)
 app.include_router(uploads.router)
+app.include_router(auth.router)
+app.include_router(wishlist.router)
+app.include_router(admin_users.router)
+
 
 @app.get("/api/health")
 def health_check():

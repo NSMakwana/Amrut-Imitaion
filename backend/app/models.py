@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
-from typing import Optional, List
+from typing import Optional, List, Any, Dict
 from datetime import datetime, timezone
+
 import uuid
 
 class CategoryCreate(BaseModel):
@@ -47,7 +48,6 @@ class Feedback(FeedbackCreate):
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
-
 class SettingsUpdate(BaseModel):
     whatsapp_number: str
     shop_name: str = "Amrut Imitation Jewelry"
@@ -55,3 +55,37 @@ class SettingsUpdate(BaseModel):
 
 class Settings(SettingsUpdate):
     id: str = "default_settings"
+
+
+# Auth & User Models
+class UserRegister(BaseModel):
+    name: str
+    email_or_phone: str
+    password: str
+
+class UserLogin(BaseModel):
+    email_or_phone: str
+    password: str
+
+class UserResponse(BaseModel):
+    id: str
+    name: str
+    email_or_phone: str
+    role: str = "customer"
+    created_at: str
+
+class UserAdminView(UserResponse):
+    wishlist_count: int = 0
+
+
+# Wishlist Models
+class WishlistCreate(BaseModel):
+    user_id: str
+    product_id: str
+
+class WishlistItemResponse(BaseModel):
+    id: str
+    user_id: str
+    product_id: str
+    product: Optional[Dict[str, Any]] = None
+    created_at: str

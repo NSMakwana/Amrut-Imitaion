@@ -7,6 +7,8 @@ class Storage:
         self.categories: Dict[str, Dict[str, Any]] = {}
         self.products: Dict[str, Dict[str, Any]] = {}
         self.feedbacks: Dict[str, Dict[str, Any]] = {}
+        self.users: Dict[str, Dict[str, Any]] = {}
+        self.wishlist: Dict[str, Dict[str, Any]] = {}
         self.settings: Dict[str, Any] = {
             "id": "default_settings",
             "whatsapp_number": "919876543210",
@@ -14,6 +16,7 @@ class Storage:
             "welcome_msg": "Hello! I am interested in purchasing from your imitation catalog."
         }
         self._seed_default_data()
+
 
     def _seed_default_data(self):
         # Default Categories
