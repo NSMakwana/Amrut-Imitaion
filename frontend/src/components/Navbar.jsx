@@ -29,8 +29,7 @@ export default function Navbar({ user, wishlistCount, onLoginClick, onLogout, on
               {settings?.shop_name || 'Amrut Imitation'}
             </h1>
             <p className="text-[10px] text-amber-200/60 uppercase tracking-widest font-medium flex items-center gap-1">
-              <Sparkles className="w-2.5 h-2.5 text-gold-400" /> Premium Imitation Jewelry Showcase
-            </p>
+              <Sparkles className="w-2.5 h-2.5 text-gold-400" /> We sell Guranteed Imitation Jewellery            </p>
           </div>
         </div>
 
