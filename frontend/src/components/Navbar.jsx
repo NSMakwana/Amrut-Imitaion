@@ -1,7 +1,10 @@
 import React from 'react';
-import { Gem, MessageCircle, Heart, User, LogOut, LogIn, Sparkles } from 'lucide-react';
+import { Gem, MessageCircle, Heart, LogOut, LogIn, Sparkles } from 'lucide-react';
+import { getImageUrl } from '../utils/helpers';
 
 export default function Navbar({ user, wishlistCount, onLoginClick, onLogout, onWishlistClick, settings }) {
+  const logoSrc = settings?.logo_url ? getImageUrl(settings.logo_url) : null;
+
   return (
     <header className="sticky top-0 z-40 bg-velvet-900/90 backdrop-blur-md border-b border-gold-500/20 px-4 lg:px-8 py-3.5 shadow-xl">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
@@ -9,8 +12,16 @@ export default function Navbar({ user, wishlistCount, onLoginClick, onLogout, on
         {/* Brand Logo */}
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-gold-700 via-gold-400 to-gold-200 p-0.5 shadow-lg shadow-gold-500/10">
-            <div className="w-full h-full bg-velvet-900 rounded-full flex items-center justify-center">
-              <Gem className="w-5 h-5 text-gold-400" />
+            <div className="w-full h-full bg-velvet-900 rounded-full flex items-center justify-center overflow-hidden">
+              {logoSrc ? (
+                <img
+                  src={logoSrc}
+                  alt={settings?.shop_name || 'Logo'}
+                  className="w-full h-full object-cover rounded-full"
+                  onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling?.style.removeProperty('display'); }}
+                />
+              ) : null}
+              <Gem className={`w-5 h-5 text-gold-400 ${logoSrc ? 'hidden' : ''}`} />
             </div>
           </div>
           <div>

@@ -31,6 +31,7 @@ export const api = {
   // Feedbacks
   getFeedbacks: () => axios.get(`${API_BASE}/feedbacks`),
   createFeedback: (data) => axios.post(`${API_BASE}/feedbacks`, data),
+  deleteFeedback: (id) => axios.delete(`${API_BASE}/feedbacks/${id}`),
 
   // Settings
   getSettings: () => axios.get(`${API_BASE}/settings`),

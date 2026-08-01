@@ -1,7 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List, Any, Dict
 from datetime import datetime, timezone
-
 import uuid
 
 class CategoryCreate(BaseModel):
@@ -22,6 +21,7 @@ class ProductCreate(BaseModel):
     category_id: str
     image_url: Optional[str] = "/uploads/placeholder.jpg"
     is_active: bool = True
+    is_new_arrival: bool = False
 
 class ProductUpdate(BaseModel):
     title: Optional[str] = None
@@ -31,6 +31,7 @@ class ProductUpdate(BaseModel):
     category_id: Optional[str] = None
     image_url: Optional[str] = None
     is_active: Optional[bool] = None
+    is_new_arrival: Optional[bool] = None
 
 class Product(ProductCreate):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -52,6 +53,8 @@ class SettingsUpdate(BaseModel):
     whatsapp_number: str
     shop_name: str = "Amrut Imitation Jewelry"
     welcome_msg: str = "Hello! I am interested in purchasing from your imitation catalog."
+    logo_url: Optional[str] = None
+    hero_banner_text: Optional[str] = "Explore Kundan, CZ & Temple Imitation Collections"
 
 class Settings(SettingsUpdate):
     id: str = "default_settings"

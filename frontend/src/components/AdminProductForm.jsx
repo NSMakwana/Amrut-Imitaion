@@ -9,6 +9,7 @@ export default function AdminProductForm({ categories, onProductSaved, onClose, 
   const [quantity, setQuantity] = useState(initialData?.quantity || 1);
   const [categoryId, setCategoryId] = useState(initialData?.category_id || (categories[0]?.id || ''));
   const [imageUrl, setImageUrl] = useState(initialData?.image_url || '');
+  const [isNewArrival, setIsNewArrival] = useState(initialData?.is_new_arrival || false);
   
   // Camera & Upload state
   const [photoMode, setPhotoMode] = useState('upload'); // 'upload' | 'camera'
@@ -115,7 +116,8 @@ export default function AdminProductForm({ categories, onProductSaved, onClose, 
       quantity: parseInt(quantity, 10),
       category_id: categoryId,
       image_url: imageUrl || "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&q=80&w=600",
-      is_active: parseInt(quantity, 10) > 0
+      is_active: parseInt(quantity, 10) > 0,
+      is_new_arrival: isNewArrival
     };
 
     try {
@@ -302,6 +304,22 @@ export default function AdminProductForm({ categories, onProductSaved, onClose, 
               className="w-full px-3.5 py-2.5 rounded-xl bg-velvet-800 border border-gold-500/20 text-white focus:border-gold-400"
             />
           </div>
+
+          {/* New Arrival Toggle */}
+          <label className={`flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
+            isNewArrival ? 'bg-gold-500/10 border-gold-500/40' : 'bg-velvet-800/40 border-gold-500/15 hover:border-gold-500/30'
+          }`}>
+            <input
+              type="checkbox"
+              checked={isNewArrival}
+              onChange={(e) => setIsNewArrival(e.target.checked)}
+              className="w-4 h-4 accent-amber-400 shrink-0"
+            />
+            <div>
+              <span className="text-xs font-bold text-amber-200">✨ Mark as New Arrival</span>
+              <p className="text-[11px] text-amber-200/50 mt-0.5">Displays a glowing gold "NEW ARRIVAL" badge on the storefront product card.</p>
+            </div>
+          </label>
 
           {/* Actions */}
           <div className="flex gap-3 pt-2">

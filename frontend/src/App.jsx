@@ -170,7 +170,7 @@ export default function App() {
 
       <main className="space-y-6 pb-16">
         {/* Hero Banner */}
-        <HeroBanner search={search} setSearch={setSearch} />
+        <HeroBanner search={search} setSearch={setSearch} settings={settings} />
 
         {/* Category Pills */}
         <CategoryBar

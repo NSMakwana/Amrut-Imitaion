@@ -181,6 +181,7 @@ class Storage:
 
             settings_collection = self.client[self.db_name]["settings"]
             settings_doc = settings_collection.find_one({"id": "default_settings"})
+            
             if settings_doc:
                 super(_SettingsProxy, self._settings).clear()
                 self._settings.update(_clean_doc(settings_doc))
@@ -189,15 +190,21 @@ class Storage:
                     "id": "default_settings",
                     "whatsapp_number": "919876543210",
                     "shop_name": "Amrut Imitation Jewelry",
-                    "welcome_msg": "Hello! I am interested in purchasing from your imitation catalog."
+                    "welcome_msg": "Hello! I am interested in purchasing from your imitation catalog.",
+                    "seed_completed": True
                 })
-
-            if not self.categories:
                 self.categories.update({cat["id"]: cat for cat in default_cats})
-            if not self.products:
                 self.products.update({prod["id"]: prod for prod in default_prods})
-            if not self.feedbacks:
                 self.feedbacks.update({fb["id"]: fb for fb in default_fb})
+
+            if not self._settings.get("seed_completed"):
+                if not self.categories:
+                    self.categories.update({cat["id"]: cat for cat in default_cats})
+                if not self.products:
+                    self.products.update({prod["id"]: prod for prod in default_prods})
+                if not self.feedbacks:
+                    self.feedbacks.update({fb["id"]: fb for fb in default_fb})
+                self._settings["seed_completed"] = True
             return
 
         for cat in default_cats:
@@ -211,7 +218,8 @@ class Storage:
             "id": "default_settings",
             "whatsapp_number": "919876543210",
             "shop_name": "Amrut Imitation Jewelry",
-            "welcome_msg": "Hello! I am interested in purchasing from your imitation catalog."
+            "welcome_msg": "Hello! I am interested in purchasing from your imitation catalog.",
+            "seed_completed": True
         })
 
     @property

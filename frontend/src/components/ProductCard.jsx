@@ -1,17 +1,46 @@
 import React, { useState } from 'react';
-import { MessageCircle, Eye, CheckCircle2, XCircle, Heart } from 'lucide-react';
+import { MessageCircle, Eye, CheckCircle2, XCircle, Heart, Share2 } from 'lucide-react';
 import { formatPrice, createWhatsAppUrl, getImageUrl } from '../utils/helpers';
+
+async function shareProductWithPhoto(product, whatsappNumber) {
+  const imageUrl = getImageUrl(product.image_url);
+  const phone = (whatsappNumber || '919876543210').replace(/\D/g, '');
+  const message = `Hello! I'm interested in:\n✨ *${product.title}*\n💰 *Price:* ${formatPrice(product.price)}\n📦 *Stock:* ${product.quantity > 0 ? 'In Stock (' + product.quantity + ' left)' : 'Out of Stock'}\n\nCould you confirm availability and courier charges?`;
+
+  // Try Web Share API with file (mobile — actually sends photo into WhatsApp)
+  if (navigator.share && navigator.canShare) {
+    try {
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      const ext = blob.type.includes('png') ? 'png' : 'jpg';
+      const file = new File([blob], `${product.title.replace(/\s+/g, '_')}.${ext}`, { type: blob.type });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: product.title,
+          text: message,
+        });
+        return;
+      }
+    } catch (err) {
+      // Fallback to WhatsApp URL if file share fails
+    }
+  }
+
+  // Desktop fallback — open WhatsApp with text message (photo link embedded)
+  const waUrl = createWhatsAppUrl(whatsappNumber, product);
+  window.open(waUrl, '_blank');
+}
 
 export default function ProductCard({ product, whatsappNumber, onSelectProduct, user, wishlistIds, onWishlistToggle }) {
   const isAvailable = product.quantity > 0 && product.is_active;
-  const whatsappUrl = createWhatsAppUrl(whatsappNumber, product);
   const isWishlisted = wishlistIds?.includes(product.id);
   const [toggling, setToggling] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   const handleWishlistClick = async (e) => {
     e.stopPropagation();
     if (!user) {
-      // Signal parent to open auth modal
       if (onWishlistToggle) onWishlistToggle(null);
       return;
     }
@@ -21,6 +50,17 @@ export default function ProductCard({ product, whatsappNumber, onSelectProduct, 
       if (onWishlistToggle) await onWishlistToggle(product.id);
     } finally {
       setToggling(false);
+    }
+  };
+
+  const handleBuyClick = async (e) => {
+    e.preventDefault();
+    if (sharing) return;
+    setSharing(true);
+    try {
+      await shareProductWithPhoto(product, whatsappNumber);
+    } finally {
+      setSharing(false);
     }
   };
 
@@ -38,8 +78,17 @@ export default function ProductCard({ product, whatsappNumber, onSelectProduct, 
             }}
           />
 
-          {/* Stock Badge */}
-          <div className="absolute top-3 left-3">
+          {/* New Arrival Badge */}
+          {product.is_new_arrival && (
+            <div className="absolute top-3 left-3 z-10">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gold-600/90 border border-gold-400/60 text-velvet-900 text-[10px] font-bold backdrop-blur-md shadow-lg shadow-gold-500/30 animate-pulse">
+                ✨ NEW ARRIVAL
+              </span>
+            </div>
+          )}
+
+          {/* Stock Badge — repositioned if new arrival badge present */}
+          <div className={product.is_new_arrival ? 'absolute top-10 left-3 mt-1' : 'absolute top-3 left-3'}>
             {isAvailable ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-[10px] font-semibold backdrop-blur-md">
                 <CheckCircle2 className="w-3 h-3 text-emerald-400" /> In Stock ({product.quantity})
@@ -101,11 +150,10 @@ export default function ProductCard({ product, whatsappNumber, onSelectProduct, 
           <span className="text-[11px] text-amber-200/60 italic font-light">Ask for courier</span>
         </div>
 
-        {/* WhatsApp Buy Button */}
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+        {/* WhatsApp Buy Button — uses photo share on mobile */}
+        <button
+          onClick={handleBuyClick}
+          disabled={sharing}
           className={`w-full py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-xs font-bold transition shadow-lg ${
             isAvailable
               ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-emerald-600/20 active:scale-[0.98]'
@@ -113,8 +161,8 @@ export default function ProductCard({ product, whatsappNumber, onSelectProduct, 
           }`}
         >
           <MessageCircle className="w-4 h-4 text-emerald-200" />
-          <span>{isAvailable ? 'Buy / Inquire on WhatsApp' : 'Inquire Stock Availability'}</span>
-        </a>
+          <span>{sharing ? 'Opening...' : isAvailable ? 'Buy / Share on WhatsApp' : 'Inquire Availability'}</span>
+        </button>
       </div>
     </div>
   );

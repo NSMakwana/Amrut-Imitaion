@@ -120,18 +120,71 @@ def test_feedback_submission_and_listing():
     assert any(f["customer_name"] == "Priya Sharma" for f in feedbacks)
 
 
+def test_feedback_deletion():
+    """Test admin can permanently delete a customer feedback."""
+    # Create a feedback to delete
+    res = client.post("/api/feedbacks", json={
+        "customer_name": "DeleteMe User",
+        "product_id": "prod-x",
+        "rating": 3,
+        "comment": "This review should be deleted by admin."
+    })
+    assert res.status_code == 201
+    fb_id = res.json()["id"]
+
+    # Delete it
+    del_res = client.delete(f"/api/feedbacks/{fb_id}")
+    assert del_res.status_code == 204
+
+    # Verify it's gone
+    list_res = client.get("/api/feedbacks")
+    ids = [f["id"] for f in list_res.json()]
+    assert fb_id not in ids
+
+
+def test_new_arrival_product_flag():
+    """Test creating and toggling is_new_arrival flag on a product."""
+    cat_res = client.post("/api/categories", json={"name": "New Arrivals Test", "description": "Test"})
+    cat_id = cat_res.json()["id"]
+
+    # Create product with is_new_arrival = True
+    prod_res = client.post("/api/products", json={
+        "title": "Brand New Jhumka",
+        "description": "Just arrived today!",
+        "price": 550.0,
+        "quantity": 4,
+        "category_id": cat_id,
+        "is_active": True,
+        "is_new_arrival": True
+    })
+    assert prod_res.status_code == 201
+    prod = prod_res.json()
+    assert prod["is_new_arrival"] is True
+
+    # Update to remove the new arrival flag
+    upd_res = client.put(f"/api/products/{prod['id']}", json={"is_new_arrival": False})
+    assert upd_res.status_code == 200
+    assert upd_res.json()["is_new_arrival"] is False
+
+
 def test_settings_get_and_update():
-    """Test reading and updating seller WhatsApp number and settings."""
+    """Test reading and updating seller settings including logo_url and hero_banner_text."""
     # Read initial settings
     get_res = client.get("/api/settings")
     assert get_res.status_code == 200
     assert "whatsapp_number" in get_res.json()
 
-    # Update WhatsApp number
+    # Update all settings including new fields
     update_res = client.put("/api/settings", json={
         "whatsapp_number": "919876543210",
         "shop_name": "Amrut Imitation Jewelry",
-        "welcome_msg": "Welcome to Amrut Imitation!"
+        "welcome_msg": "Welcome to Amrut Imitation!",
+        "logo_url": "/uploads/amrut_logo.png",
+        "hero_banner_text": "🌟 Bridal & Festive New Arrivals Are Here!"
     })
     assert update_res.status_code == 200
-    assert update_res.json()["whatsapp_number"] == "919876543210"
+    data = update_res.json()
+    assert data["whatsapp_number"] == "919876543210"
+    assert data["logo_url"] == "/uploads/amrut_logo.png"
+    assert data["hero_banner_text"] == "🌟 Bridal & Festive New Arrivals Are Here!"
+
