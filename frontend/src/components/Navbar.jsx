@@ -38,7 +38,7 @@ export default function Navbar({ user, wishlistCount, onLoginClick, onLogout, on
 
           {/* WhatsApp Seller Quick Button */}
           <a
-            href={`https://wa.me/${(settings?.whatsapp_number || '919876543210').replace(/\D/g, '')}`}
+            href={`https://wa.me/${(settings?.whatsapp_number || '919909282244').replace(/\D/g, '')}`}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 text-xs font-medium hover:bg-emerald-600/30 transition"
