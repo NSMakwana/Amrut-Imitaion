@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Heart, MessageCircle, ShoppingBag, Sparkles, Trash2 } from 'lucide-react';
-import { formatPrice, createWhatsAppUrl } from '../utils/helpers';
+import { formatPrice, createWhatsAppUrl, getImageUrl } from '../utils/helpers';
 import { api } from '../services/api';
 
 export default function WishlistDrawer({ user, whatsappNumber, onClose }) {
@@ -108,7 +108,7 @@ export default function WishlistDrawer({ user, whatsappNumber, onClose }) {
                 >
                   {/* Product Image */}
                   <img
-                    src={prod.image_url}
+                    src={getImageUrl(prod.image_url)}
                     alt={prod.title}
                     className="w-16 h-16 rounded-xl object-cover border border-gold-500/20 shrink-0"
                     onError={(e) => {

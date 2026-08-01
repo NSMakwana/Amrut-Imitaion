@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MessageCircle, Eye, CheckCircle2, XCircle, Heart } from 'lucide-react';
-import { formatPrice, createWhatsAppUrl } from '../utils/helpers';
+import { formatPrice, createWhatsAppUrl, getImageUrl } from '../utils/helpers';
 
 export default function ProductCard({ product, whatsappNumber, onSelectProduct, user, wishlistIds, onWishlistToggle }) {
   const isAvailable = product.quantity > 0 && product.is_active;
@@ -30,7 +30,7 @@ export default function ProductCard({ product, whatsappNumber, onSelectProduct, 
         {/* Product Image */}
         <div className="relative aspect-square overflow-hidden bg-velvet-900">
           <img
-            src={product.image_url || 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&q=80&w=600'}
+            src={getImageUrl(product.image_url)}
             alt={product.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             onError={(e) => {

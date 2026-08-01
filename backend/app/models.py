@@ -62,6 +62,7 @@ class UserRegister(BaseModel):
     name: str
     email_or_phone: str
     password: str
+    role: str = "customer"
 
 class UserLogin(BaseModel):
     email_or_phone: str

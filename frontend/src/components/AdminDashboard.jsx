@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Settings, Layers, ShoppingBag, MessageSquare, Save, Phone, Sparkles, Users } from 'lucide-react';
 import AdminUserList from './AdminUserList';
 import { api } from '../services/api';
-import { formatPrice } from '../utils/helpers';
+import { formatPrice, getImageUrl } from '../utils/helpers';
 import AdminProductForm from './AdminProductForm';
 
 export default function AdminDashboard({
@@ -171,7 +171,7 @@ export default function AdminDashboard({
                       <tr key={prod.id} className="hover:bg-velvet-800/50 transition">
                         <td className="p-4">
                           <img
-                            src={prod.image_url}
+                            src={getImageUrl(prod.image_url)}
                             alt={prod.title}
                             className="w-12 h-12 rounded-xl object-cover border border-gold-500/20"
                           />

@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, MessageCircle, CheckCircle2, XCircle, Share2, Sparkles, Star } from 'lucide-react';
-import { formatPrice, createWhatsAppUrl } from '../utils/helpers';
+import { formatPrice, createWhatsAppUrl, getImageUrl } from '../utils/helpers';
 
 export default function ProductDetailModal({ product, whatsappNumber, onClose, feedbacks = [] }) {
   if (!product) return null;
@@ -25,7 +25,7 @@ export default function ProductDetailModal({ product, whatsappNumber, onClose, f
           {/* Image View */}
           <div className="relative aspect-square rounded-2xl overflow-hidden bg-velvet-800 border border-gold-500/20">
             <img
-              src={product.image_url || "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&q=80&w=600"}
+              src={getImageUrl(product.image_url)}
               alt={product.title}
               className="w-full h-full object-cover"
             />

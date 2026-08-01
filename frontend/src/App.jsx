@@ -18,8 +18,7 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem('amrut_user')) || null; } catch { return null; }
   });
 
-  // Admin state — completely separate from customer
-  const [isAdmin, setIsAdmin] = useState(false);
+  const isAdmin = user?.role === 'admin';
   const [showAdminLogin, setShowAdminLogin] = useState(false);
 
   // UI modals
@@ -52,13 +51,11 @@ export default function App() {
   };
 
   const handleAdminAuth = (adminUser) => {
-    setIsAdmin(true);
     setUser(adminUser);
     localStorage.setItem('amrut_user', JSON.stringify(adminUser));
   };
 
   const handleAdminLogout = () => {
-    setIsAdmin(false);
     setUser(null);
     localStorage.removeItem('amrut_user');
   };
@@ -122,7 +119,7 @@ export default function App() {
   };
 
   // ─── ADMIN VIEW ──────────────────────────────────────────────
-  if (isAdmin && user?.role === 'admin') {
+  if (isAdmin) {
     return (
       <div className="min-h-screen bg-velvet-900 text-amber-100 font-sans">
         {/* Admin Header Bar */}

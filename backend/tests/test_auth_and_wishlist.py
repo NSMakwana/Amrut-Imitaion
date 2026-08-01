@@ -37,16 +37,25 @@ def test_customer_registration_and_login():
     assert bad_login.status_code == 401
 
 
-def test_admin_authentication():
-    """Test admin login with secret admin credentials."""
-    admin_login = {
-        "email_or_phone": "admin",
-        "password": "admin123"
-    }
-    res = client.post("/api/auth/login", json=admin_login)
-    assert res.status_code == 200
-    data = res.json()
-    assert data["user"]["role"] == "admin"
+def test_role_based_admin_registration_and_login():
+    """Test that admin accounts use the same registration/login flow but are marked with the admin role."""
+    reg_res = client.post("/api/auth/register", json={
+        "name": "Shop Admin",
+        "email_or_phone": "shopadmin@example.com",
+        "password": "adminpass123",
+        "role": "admin"
+    })
+    assert reg_res.status_code == 201
+    reg_data = reg_res.json()
+    assert reg_data["role"] == "admin"
+
+    login_res = client.post("/api/auth/login", json={
+        "email_or_phone": "shopadmin@example.com",
+        "password": "adminpass123"
+    })
+    assert login_res.status_code == 200
+    login_data = login_res.json()
+    assert login_data["user"]["role"] == "admin"
 
 
 def test_wishlist_crud():

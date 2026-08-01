@@ -3,6 +3,7 @@ import { X, Shield, Lock, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { api } from '../services/api';
 
 export default function AdminLoginModal({ onClose, onAdminAuth }) {
+  const [emailOrPhone, setEmailOrPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -14,7 +15,7 @@ export default function AdminLoginModal({ onClose, onAdminAuth }) {
     setLoading(true);
 
     try {
-      const res = await api.login({ email_or_phone: 'admin', password });
+      const res = await api.login({ email_or_phone: emailOrPhone, password });
 
       if (res.data.user.role === 'admin') {
         onAdminAuth(res.data.user);
@@ -23,7 +24,7 @@ export default function AdminLoginModal({ onClose, onAdminAuth }) {
         setError('Invalid admin credentials.');
       }
     } catch {
-      setError('Incorrect admin password. Please try again.');
+      setError('Incorrect admin email/phone or password. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -66,6 +67,22 @@ export default function AdminLoginModal({ onClose, onAdminAuth }) {
           )}
 
           <div>
+            <label className="block text-amber-200 font-medium mb-1.5">Seller Email or Phone</label>
+            <div className="relative flex items-center">
+              <Lock className="absolute left-3 w-4 h-4 text-gold-400/60 pointer-events-none" />
+              <input
+                type="text"
+                required
+                value={emailOrPhone}
+                onChange={(e) => setEmailOrPhone(e.target.value)}
+                placeholder="Enter seller email or phone"
+                autoFocus
+                className="w-full pl-10 pr-3.5 py-3 rounded-xl bg-velvet-800 border border-gold-500/20 text-white placeholder-amber-200/30 focus:outline-none focus:border-gold-400 transition"
+              />
+            </div>
+          </div>
+
+          <div>
             <label className="block text-amber-200 font-medium mb-1.5">Admin Password</label>
             <div className="relative flex items-center">
               <Lock className="absolute left-3 w-4 h-4 text-gold-400/60 pointer-events-none" />
@@ -75,7 +92,6 @@ export default function AdminLoginModal({ onClose, onAdminAuth }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter seller password"
-                autoFocus
                 className="w-full pl-10 pr-10 py-3 rounded-xl bg-velvet-800 border border-gold-500/20 text-white placeholder-amber-200/30 focus:outline-none focus:border-gold-400 transition"
               />
               <button
